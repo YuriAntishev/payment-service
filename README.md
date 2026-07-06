@@ -20,11 +20,8 @@ docker-compose logs -f api
 ### 2. Проверка работоспособности
 
 ```bash
-# Health check (если эндпоинт публичный)
+# Health check
 curl http://localhost:8000/health
-
-# Если требуется авторизация по API-key:
-# curl -H "X-API-Key: test-api-key-123" http://localhost:8000/health
 
 # Ожидаемый ответ: {"status":"healthy"}
 
@@ -41,6 +38,48 @@ python test_all_flow.py
 | **Swagger UI (Docs)** | [http://localhost:8000/docs](http://localhost:8000/docs) | - |
 | **RabbitMQ Management** | [http://localhost:15672](http://localhost:15672) | `guest` / `guest` |
 | **PostgreSQL** | `localhost:5439` | `postgres` / `secret` |
+
+---
+
+## 🚀 Примеры использования API (Интеграция)
+
+### 1. Создание платежа
+
+Запрос на создание новой транзакции. Поддерживает идемпотентность для предотвращения повторных списаний.
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/payments" \
+  -H "X-API-Key: test-api-key-123" \
+  -H "Idempotency-Key: test-001" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 100.50,
+    "currency": "RUB",
+    "description": "Тестовый платеж",
+    "webhook_url": "https://webhook.site/test",
+    "meta_data": {"order_id": "12345"}
+  }'
+```
+
+**Ожидаемый ответ (`202 Accepted`):**
+
+```json
+{
+  "payment_id": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "pending",
+  "created_at": "2026-07-06T17:00:00.000000"
+}
+```
+
+### 2. Получение информации о платеже
+
+Проверка текущего статуса и деталей платежа по его уникальному идентификатору.
+
+```bash
+# Замените {payment_id} на реальный UUID из ответа выше
+curl -X GET "http://localhost:8000/api/v1/payments/550e8400-e29b-41d4-a716-446655440000" \
+  -H "X-API-Key: test-api-key-123"
+```
 
 ---
 
@@ -108,13 +147,12 @@ docker run -d \
 alembic upgrade head
 ```
 
-### 5. Запуск приложения
+### 5. Запуск компонентов приложения
 
-Для полноценной работы платежной системы требуется запустить его в терминале:
+Для корректной работы асинхронной обработки и паттерна Outbox необходимо запустить веб-сервер в терминале:
 
-**Веб-сервер API**
+**Терминал: Веб-сервер API**
 ```bash
 uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
 ```
-
-API будет доступно по адресу: http://localhost:8000
+*Интерфейс Swagger будет доступен по адресу: http://localhost:8000/docs*
