@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.pyd
+venv/
+env/
+.venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+.DS_Store
+
+# Database
+*.db
+*.sqlite
+postgres_data/
+
+# Env
+.env
+.env.local
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# Docker
+docker_data/
+volumes/
+*.pid
+
+# Temp
+tmp/
+temp/
+*.tmp
+*.swp
+*.bak
