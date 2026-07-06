@@ -3,7 +3,6 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from datetime import datetime
 import uuid
-import json
 
 from src.models.payment import Payment, PaymentStatus
 from src.models.outbox import Outbox, OutboxStatus

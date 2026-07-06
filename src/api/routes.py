@@ -33,7 +33,7 @@ class PaymentResponse(BaseModel):
     amount: float
     currency: str
     description: Optional[str]
-    meta_data: Optional[dict]  # Исправлено: meta_data вместо metadata
+    meta_data: Optional[dict]
     webhook_url: str
     status: PaymentStatus
     created_at: datetime
@@ -97,7 +97,7 @@ async def get_payment(
         amount=float(payment.amount),
         currency=payment.currency,
         description=payment.description,
-        meta_data=meta_data,  # Исправлено: meta_data вместо metadata
+        meta_data=meta_data,
         webhook_url=payment.webhook_url,
         status=payment.status,
         created_at=payment.created_at,

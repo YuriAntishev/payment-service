@@ -9,21 +9,16 @@ broker = RabbitBroker(settings.rabbitmq_url)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Подключение к RabbitMQ
     await broker.connect()
     
-    # Создание очередей с параметрами
     queue_new = RabbitQueue("payments.new", durable=True)
     queue_dlq = RabbitQueue("payments.dlq", durable=True)
     
-    # Объявляем очереди
     await broker.declare_queue(queue_new)
     await broker.declare_queue(queue_dlq)
     
-    # Инициализация обработчика
     payment_processor = PaymentProcessor(broker)
     
-    # ✅ ИСПРАВЛЕНО: передаём объект очереди через queue=
     @broker.subscriber(queue=queue_new)
     async def handle_payment_message(message):
         print(f"📨 Received message: {message}")
@@ -39,7 +34,6 @@ async def lifespan(app: FastAPI):
         except Exception as e:
             print(f"❌ Error processing payment: {e}")
     
-    # Запуск брокера
     await broker.start()
     print("✅ Consumer started successfully!")
     

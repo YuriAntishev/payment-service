@@ -48,7 +48,7 @@ class PaymentProcessor:
                 await self.send_webhook(payment_id, webhook_url, status)
                 print(f"   ✅ Webhook sent for {payment_id}")
                 
-                return  # Успех - выходим из цикла
+                return
                 
             except Exception as e:
                 last_error = str(e)

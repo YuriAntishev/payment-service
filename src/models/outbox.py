@@ -3,7 +3,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from datetime import datetime
 import uuid
 import enum
-from src.models.base import Base  # Импортируем общий Base
+from src.models.base import Base
 
 
 class OutboxStatus(str, enum.Enum):
