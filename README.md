@@ -8,7 +8,7 @@
 
 ```bash
 # Запуск всех сервисов в фоновом режиме
-docker-compose up -d
+docker-compose up -d --build
 
 # Проверка статуса контейнеров
 docker-compose ps
